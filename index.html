@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardián del Agua — Campus Educativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f3f6f8; }
+    .header-gradient { background: linear-gradient(135deg, #134e8e 0%, #0d7a7b 100%); }
+    .btn-gradient { background: linear-gradient(90deg, #134e8e 0%, #0d7a7b 100%); }
+    .card-selected { border-color: #0284c7 !important; background-color: #f0f9ff !important; }
+    .urg-baja.active { border-color: #16a34a; background-color: #f0fdf4; }
+    .urg-media.active { border-color: #eab308; background-color: #fefce8; }
+    .urg-alta.active { border-color: #dc2626; background-color: #fef2f2; }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <div class="max-w-md mx-auto bg-white min-h-screen shadow-md sm:my-4 sm:rounded-2xl overflow-hidden">
+    <div class="header-gradient text-white p-5">
+      <div class="flex items-start gap-3">
+        <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-sm">
+          <svg class="w-7 h-7 text-cyan-200" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold leading-tight">Guardián del Agua — Campus Educativo</h1>
+          <p class="text-xs text-cyan-100 mt-1">Sistema de Reporte y Control Hídrico • Primaria y Universidad Regional de Guatemala</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-4 text-xs">
+        <span class="bg-white/15 px-3 py-1 rounded-full flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> En línea
+        </span>
+        <span class="bg-white text-slate-700 px-3 py-1 rounded-full font-medium">Centralizado en Sheets</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-black/20 p-1.5 rounded-2xl mt-4 text-xs font-semibold">
+        <button onclick="cambiarTab('reportar')" id="tab-reportar" class="bg-white text-slate-800 py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 shadow">
+          <span>⚠️</span> Reportar Fuga
+        </button>
+        <button onclick="cambiarTab('panel')" id="tab-panel" class="text-white/90 py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+          <span>📋</span> Panel <span id="badge-count" class="bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full text-[10px] font-bold">0</span>
+        </button>
+        <button onclick="cambiarTab('qr')" id="tab-qr" class="text-white/90 py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+          <span>📱</span> Códigos QR
+        </button>
+      </div>
+    </div>
+
+    <div id="vista-reportar" class="p-5 space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Reportar Fuga o Desperdicio de Agua</h2>
+        <p class="text-xs text-slate-500 mt-1">Tu reporte ayuda a proteger el agua en nuestra institución. Completa los datos del punto afectado.</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">1. Sector / Nivel *</label>
+        <select id="sector" class="w-full border border-slate-300 rounded-xl p-3 text-sm bg-white focus:outline-none focus:border-cyan-600">
+          <option value="">Selecciona el sector...</option>
+          <option value="Escuela Primaria">Escuela Primaria</option>
+          <option value="Universidad Regional">Universidad Regional</option>
+          <option value="Áreas Administrativas">Áreas Administrativas</option>
+          <option value="Áreas Verdes / Exteriores">Áreas Verdes / Exteriores</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">2. Ubicación Específica *</label>
+        <select id="ubicacion" class="w-full border border-slate-300 rounded-xl p-3 text-sm bg-white focus:outline-none focus:border-cyan-600">
+          <option value="">Selecciona la ubicación...</option>
+          <option value="Sanitarios / Baños">Sanitarios / Baños</option>
+          <option value="Lavamanos / Bebederos">Lavamanos / Bebederos</option>
+          <option value="Cafetería / Cocina">Cafetería / Cocina</option>
+          <option value="Jardines / Riego">Jardines / Riego</option>
+          <option value="Cisterna / Tubería General">Cisterna / Tubería General</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">3. Punto Exacto o Referencia *</label>
+        <input type="text" id="referencia" placeholder="Ej. Lavamanos #2, primer nivel frente a..." class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-cyan-600">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">4. Tipo de Problema *</label>
+        <div class="grid grid-cols-2 gap-2.5" id="grid-problemas">
+          <button type="button" onclick="seleccionarProblema(this, 'Goteo constante')" class="prob-btn border-2 border-slate-200 rounded-2xl p-3.5 text-center hover:bg-slate-50 transition">
+            <div class="text-xl mb-1">💧</div>
+            <div class="text-xs font-semibold text-slate-700">Goteo constante</div>
+          </button>
+          <button type="button" onclick="seleccionarProblema(this, 'Tubería rota / Fuga fuerte')" class="prob-btn border-2 border-slate-200 rounded-2xl p-3.5 text-center hover:bg-slate-50 transition">
+            <div class="text-xl mb-1">⚡</div>
+            <div class="text-xs font-semibold text-slate-700">Tubería rota / Fuga fuerte</div>
+          </button>
+          <button type="button" onclick="seleccionarProblema(this, 'Llave abierta / Mal cerrada')" class="prob-btn border-2 border-slate-200 rounded-2xl p-3.5 text-center hover:bg-slate-50 transition">
+            <div class="text-xl mb-1">🚰</div>
+            <div class="text-xs font-semibold text-slate-700">Llave abierta / Mal cerrada</div>
+          </button>
+          <button type="button" onclick="seleccionarProblema(this, 'Inodoro con fuga')" class="prob-btn border-2 border-slate-200 rounded-2xl p-3.5 text-center hover:bg-slate-50 transition">
+            <div class="text-xl mb-1">🚽</div>
+            <div class="text-xs font-semibold text-slate-700">Inodoro con fuga</div>
+          </button>
+          <button type="button" onclick="seleccionarProblema(this, 'Desperdicio en riego')" class="prob-btn col-span-2 border-2 border-slate-200 rounded-2xl p-3.5 text-center hover:bg-slate-50 transition">
+            <div class="text-xl mb-1">🌱</div>
+            <div class="text-xs font-semibold text-slate-700">Desperdicio en riego</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">5. Nivel de Urgencia *</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="seleccionarUrgencia(this, 'Baja', 'urg-baja')" class="urg-btn urg-baja border-2 border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-800">Baja</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Goteo leve</div>
+          </button>
+          <button type="button" onclick="seleccionarUrgencia(this, 'Media', 'urg-media')" class="urg-btn urg-media border-2 border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-800">Media</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Flujo continuo</div>
+          </button>
+          <button type="button" onclick="seleccionarUrgencia(this, 'Alta (Urgente)', 'urg-alta')" class="urg-btn urg-alta border-2 border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-red-600">Alta (Urgente)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Fuga fuerte</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">6. Evidencia Fotográfica (Opcional)</label>
+        <label class="block border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center cursor-pointer hover:bg-slate-50">
+          <input type="file" id="foto" accept="image/*" class="hidden" onchange="previsualizarFoto(event)">
+          <div id="foto-placeholder">
+            <div class="text-2xl mb-1">📷</div>
+            <div class="text-xs font-semibold text-slate-700">Toca aquí para tomar foto o elegir de galería</div>
+            <div class="text-[11px] text-slate-400 mt-1">Se optimiza automáticamente para ahorrar memoria</div>
+          </div>
+          <img id="foto-preview" class="hidden mx-auto max-h-40 rounded-xl mt-2">
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">7. Nombre del Reportante (Opcional)</label>
+        <input type="text" id="reportante" placeholder="Anónimo o tu nombre (ej. Juan Pérez)" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-cyan-600">
+      </div>
+
+      <button id="btn-enviar" onclick="enviarFormulario()" class="w-full btn-gradient text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
+        <span>⚠️</span> Enviar Reporte
+      </button>
+    </div>
+
+    <div id="vista-panel" class="hidden p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-800">Reportes Recibidos</h2>
+        <button onclick="cargarReportes()" class="text-xs bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-lg font-semibold">🔄 Actualizar</button>
+      </div>
+      <div id="lista-reportes" class="space-y-3 text-sm text-slate-600">Cargando reportes...</div>
+    </div>
+
+    <div id="vista-qr" class="hidden p-5 text-center space-y-4">
+      <h2 class="text-lg font-bold text-slate-800">Código QR del Formulario</h2>
+      <p class="text-xs text-slate-500">Descarga o imprime este código para pegarlo en sanitarios, lavamanos y áreas verdes.</p>
+      <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 inline-block">
+        <img id="img-qr" class="mx-auto w-48 h-48" alt="QR">
+      </div>
+      <p id="url-texto" class="text-[11px] text-slate-400 break-all"></p>
+      <button onclick="copiarEnlace()" class="text-xs bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold">📋 Copiar enlace público</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQCoPlfqllW__fwUejeMSi23Ms0kQIROp8HttVstnjNekio8FjRGPLL7JqlpiP7dnmtsq_R0f6oCRl-3u9t5CENZEqMK69guWyhlSL06zTRVL6vI9Yz6nEyZQFgI0vvclarF9r9LfpJFFLnCmZCMb8E-uA3_rlTG3EYLQlSQTKTKt-EaT3slGzC53Owy4UC40mDGhYwjPitPX1f1W5Co4HS_qY_N49dK3gSfkof2sHRd2jtMaFt6kAKEApG6-qvqnq0jzGDWplBenK5a4egx6QIdciqYA&lib=MVntkfv_fjPGen7cOJH17wF2AOsjfbS9D";
+
+    let problemaSeleccionado = "";
+    let urgenciaSeleccionada = "";
+    let fotoBase64 = "";
+    let fotoNombre = "";
+
+    window.onload = function() {
+      cargarReportes();
+      const urlWeb = window.location.href;
+      document.getElementById('url-texto').innerText = urlWeb;
+      document.getElementById('img-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(urlWeb);
+    };
+
+    function copiarEnlace() {
+      navigator.clipboard.writeText(window.location.href);
+      alert("Enlace copiado al portapapeles.");
+    }
+
+    function cambiarTab(tab) {
+      ['reportar', 'panel', 'qr'].forEach(t => {
+        document.getElementById('vista-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('bg-white', 'text-slate-800', 'shadow');
+        document.getElementById('tab-' + t).classList.add('text-white/90');
+      });
+      document.getElementById('vista-' + tab).classList.remove('hidden');
+      const btn = document.getElementById('tab-' + tab);
+      btn.classList.add('bg-white', 'text-slate-800', 'shadow');
+      btn.classList.remove('text-white/90');
+      if (tab === 'panel') cargarReportes();
+    }
+
+    function seleccionarProblema(btn, valor) {
+      document.querySelectorAll('.prob-btn').forEach(b => b.classList.remove('card-selected'));
+      btn.classList.add('card-selected');
+      problemaSeleccionado = valor;
+    }
+
+    function seleccionarUrgencia(btn, valor, clase) {
+      document.querySelectorAll('.urg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      urgenciaSeleccionada = valor;
+    }
+
+    function previsualizarFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      fotoNombre = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = maxW / img.width;
+          canvas.width = img.width > maxW ? maxW : img.width;
+          canvas.height = img.width > maxW ? img.height * scale : img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          document.getElementById('foto-preview').src = fotoBase64;
+          document.getElementById('foto-preview').classList.remove('hidden');
+          document.getElementById('foto-placeholder').classList.add('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function enviarFormulario() {
+      const sector = document.getElementById('sector').value;
+      const ubicacion = document.getElementById('ubicacion').value;
+      const referencia = document.getElementById('referencia').value;
+      const reportante = document.getElementById('reportante').value;
+
+      if (!sector || !ubicacion || !referencia || !problemaSeleccionado || !urgenciaSeleccionada) {
+        alert("Por favor completa todos los campos obligatorios (*).");
+        return;
+      }
+
+      const btn = document.getElementById('btn-enviar');
+      btn.disabled = true;
+      btn.innerText = "Enviando reporte...";
+
+      const datos = { sector, ubicacion, referencia, problema: problemaSeleccionado, urgencia: urgenciaSeleccionada, fotoBase64, fotoNombre, reportante };
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(datos)
+        });
+        const res = await resp.json();
+
+        if (res.exito) {
+          alert("¡Reporte enviado con éxito! Código: " + res.id);
+          document.getElementById('referencia').value = "";
+          document.getElementById('reportante').value = "";
+          fotoBase64 = "";
+          fotoNombre = "";
+          document.getElementById('foto-preview').classList.add('hidden');
+          document.getElementById('foto-placeholder').classList.remove('hidden');
+          cargarReportes();
+          cambiarTab('panel');
+        } else {
+          alert("Error en el servidor: " + (res.error || "Desconocido"));
+        }
+      } catch (err) {
+        alert("No se pudo conectar con Google Sheets. Verifica que pegaste bien la URL /exec.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>⚠️</span> Enviar Reporte";
+      }
+    }
+
+    async function cargarReportes() {
+      const cont = document.getElementById('lista-reportes');
+      cont.innerHTML = "<p class='text-center py-6 text-slate-400'>Cargando reportes...</p>";
+
+      try {
+        const resp = await fetch(API_URL);
+        const reportes = await resp.json();
+
+        document.getElementById('badge-count').innerText = reportes.length;
+        if (reportes.length === 0) {
+          cont.innerHTML = "<p class='text-center py-6 text-slate-400'>Aún no hay reportes registrados.</p>";
+          return;
+        }
+
+        cont.innerHTML = reportes.map(r => `
+          <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-800 text-xs">${r.id} • ${r.sector}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${r.urgencia.includes('Alta') ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">${r.urgencia}</span>
+            </div>
+            <div class="text-xs font-semibold text-cyan-800">${r.problema} — ${r.ubicacion}</div>
+            <div class="text-xs text-slate-600">${r.referencia}</div>
+            <div class="flex justify-between items-center pt-1 text-[11px] text-slate-400">
+              <span>Por: ${r.reportante} (${r.fecha})</span>
+              ${r.foto && r.foto !== 'Sin foto' ? `<a href="${r.foto}" target="_blank" class="text-cyan-600 font-bold underline">Ver foto</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        cont.innerHTML = "<p class='text-center py-6 text-red-500'>Error al cargar los reportes desde Sheets.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
