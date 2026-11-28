@@ -42,7 +42,7 @@
           <span>⚠️</span> Reportar Fuga
         </button>
         <button onclick="cambiarTab('panel')" id="tab-panel" class="text-white/90 py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
-          <span>📋</span> Panel <span id="badge-count" class="bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full text-[10px] font-bold">0</span>
+          <span>🔒</span> Panel
         </button>
         <button onclick="cambiarTab('qr')" id="tab-qr" class="text-white/90 py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
           <span>📱</span> Códigos QR
@@ -152,11 +152,24 @@
     </div>
 
     <div id="vista-panel" class="hidden p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-800">Reportes Recibidos</h2>
-        <button onclick="cargarReportes()" class="text-xs bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-lg font-semibold">🔄 Actualizar</button>
+      <div id="panel-login" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-3xl">🔐</div>
+        <h2 class="text-base font-bold text-slate-800">Acceso Restringido</h2>
+        <p class="text-xs text-slate-500">Ingresa la clave de administrador para ver los reportes y fotografías.</p>
+        <input type="password" id="input-clave" placeholder="Contraseña de administrador" class="w-full border border-slate-300 rounded-xl p-3 text-sm text-center focus:outline-none focus:border-cyan-600">
+        <button onclick="desbloquearPanel()" class="w-full btn-gradient text-white font-bold py-3 rounded-xl text-sm">Ingresar al Panel</button>
       </div>
-      <div id="lista-reportes" class="space-y-3 text-sm text-slate-600">Cargando reportes...</div>
+
+      <div id="panel-contenido" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-800">Reportes Recibidos (<span id="badge-count">0</span>)</h2>
+          <div class="flex gap-2">
+            <button onclick="cargarReportes()" class="text-xs bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-lg font-semibold">🔄 Actualizar</button>
+            <button onclick="cerrarSesionPanel()" class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-semibold">Salir</button>
+          </div>
+        </div>
+        <div id="lista-reportes" class="space-y-3 text-sm text-slate-600"></div>
+      </div>
     </div>
 
     <div id="vista-qr" class="hidden p-5 text-center space-y-4">
@@ -171,15 +184,15 @@
   </div>
 
   <script>
-    const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQCoPlfqllW__fwUejeMSi23Ms0kQIROp8HttVstnjNekio8FjRGPLL7JqlpiP7dnmtsq_R0f6oCRl-3u9t5CENZEqMK69guWyhlSL06zTRVL6vI9Yz6nEyZQFgI0vvclarF9r9LfpJFFLnCmZCMb8E-uA3_rlTG3EYLQlSQTKTKt-EaT3slGzC53Owy4UC40mDGhYwjPitPX1f1W5Co4HS_qY_N49dK3gSfkof2sHRd2jtMaFt6kAKEApG6-qvqnq0jzGDWplBenK5a4egx6QIdciqYA&lib=MVntkfv_fjPGen7cOJH17wF2AOsjfbS9D";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyvdjCPzNE2jHSWTyDoybdqkKhPg-RwRtl2XgkKhrCNhm2u44ojj-XiBGswnMWFrwQv/exec";
 
     let problemaSeleccionado = "";
     let urgenciaSeleccionada = "";
     let fotoBase64 = "";
     let fotoNombre = "";
+    let claveAdminActual = "";
 
     window.onload = function() {
-      cargarReportes();
       const urlWeb = window.location.href;
       document.getElementById('url-texto').innerText = urlWeb;
       document.getElementById('img-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(urlWeb);
@@ -200,7 +213,26 @@
       const btn = document.getElementById('tab-' + tab);
       btn.classList.add('bg-white', 'text-slate-800', 'shadow');
       btn.classList.remove('text-white/90');
-      if (tab === 'panel') cargarReportes();
+      if (tab === 'panel' && claveAdminActual) {
+        cargarReportes();
+      }
+    }
+
+    function desbloquearPanel() {
+      const clave = document.getElementById('input-clave').value.trim();
+      if (!clave) {
+        alert("Por favor ingresa la contraseña.");
+        return;
+      }
+      claveAdminActual = clave;
+      cargarReportes();
+    }
+
+    function cerrarSesionPanel() {
+      claveAdminActual = "";
+      document.getElementById('input-clave').value = "";
+      document.getElementById('panel-contenido').classList.add('hidden');
+      document.getElementById('panel-login').classList.remove('hidden');
     }
 
     function seleccionarProblema(btn, valor) {
@@ -264,20 +296,24 @@
         const res = await resp.json();
 
         if (res.exito) {
-          alert("¡Reporte enviado con éxito! Código: " + res.id);
+          alert("¡Reporte enviado con éxito! Código: " + res.id + "\nGracias por ayudar a cuidar el agua del campus.");
+          document.getElementById('sector').value = "";
+          document.getElementById('ubicacion').value = "";
           document.getElementById('referencia').value = "";
           document.getElementById('reportante').value = "";
+          problemaSeleccionado = "";
+          urgenciaSeleccionada = "";
           fotoBase64 = "";
           fotoNombre = "";
+          document.querySelectorAll('.prob-btn').forEach(b => b.classList.remove('card-selected'));
+          document.querySelectorAll('.urg-btn').forEach(b => b.classList.remove('active'));
           document.getElementById('foto-preview').classList.add('hidden');
           document.getElementById('foto-placeholder').classList.remove('hidden');
-          cargarReportes();
-          cambiarTab('panel');
         } else {
           alert("Error en el servidor: " + (res.error || "Desconocido"));
         }
       } catch (err) {
-        alert("No se pudo conectar con Google Sheets. Verifica que pegaste bien la URL /exec.");
+        alert("No se pudo conectar con el servidor. Intenta de nuevo.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = "<span>⚠️</span> Enviar Reporte";
@@ -286,13 +322,22 @@
 
     async function cargarReportes() {
       const cont = document.getElementById('lista-reportes');
-      cont.innerHTML = "<p class='text-center py-6 text-slate-400'>Cargando reportes...</p>";
+      cont.innerHTML = "<p class='text-center py-6 text-slate-400'>Verificando clave y cargando...</p>";
 
       try {
-        const resp = await fetch(API_URL);
+        const resp = await fetch(API_URL + "?clave=" + encodeURIComponent(claveAdminActual));
         const reportes = await resp.json();
 
+        if (reportes.error) {
+          claveAdminActual = "";
+          alert("Contraseña incorrecta.");
+          return;
+        }
+
+        document.getElementById('panel-login').classList.add('hidden');
+        document.getElementById('panel-contenido').classList.remove('hidden');
         document.getElementById('badge-count').innerText = reportes.length;
+
         if (reportes.length === 0) {
           cont.innerHTML = "<p class='text-center py-6 text-slate-400'>Aún no hay reportes registrados.</p>";
           return;
@@ -313,7 +358,7 @@
           </div>
         `).join('');
       } catch (err) {
-        cont.innerHTML = "<p class='text-center py-6 text-red-500'>Error al cargar los reportes desde Sheets.</p>";
+        cont.innerHTML = "<p class='text-center py-6 text-red-500'>Error al cargar los reportes.</p>";
       }
     }
   </script>
